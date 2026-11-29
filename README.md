@@ -32,7 +32,7 @@
 
 ### ⚡ Ative a porta ADB TCP/IP `:5555` automaticamente no Android 11+ — sem root, sem cabo USB e sem tela dividida!
 
-[📦 **Baixar APK v2.1.0**](https://github.com/MarkMartinns/ADB5555Enabler/releases/tag/v2.1.0) ·
+[⬇️ **Baixar APK v2.1.0 (Download Direto)**](https://github.com/MarkMartinns/ADB5555Enabler/releases/download/v2.1.0/ADB5555Enabler-v2.1.0.apk) ·
 [✨ **Novidades**](#-novidades-da-v210) ·
 [📱 **Interface**](#-interface-do-aplicativo) ·
 [🚀 **Como Usar**](#-como-usar) ·
@@ -254,8 +254,8 @@ ADB5555Enabler/
 
 <div align="center">
 
-[![Baixar APK v2.1.0](https://img.shields.io/badge/BAIXAR%20APK-ADB5555Enabler--v2.1.0.apk-2EE59D?style=for-the-badge&logo=android&logoColor=061014)](https://github.com/MarkMartinns/ADB5555Enabler/releases/tag/v2.1.0)
-[![Todas as Releases](https://img.shields.io/badge/VER%20RELEASES-GitHub%20Releases-38E8FF?style=for-the-badge&logo=github&logoColor=061014)](https://github.com/MarkMartinns/ADB5555Enabler/releases)
+[![Baixar APK v2.1.0](https://img.shields.io/badge/BAIXAR%20APK-ADB5555Enabler--v2.1.0.apk-2EE59D?style=for-the-badge&logo=android&logoColor=061014)](https://github.com/MarkMartinns/ADB5555Enabler/releases/download/v2.1.0/ADB5555Enabler-v2.1.0.apk)
+[![Notas da Release v2.1.0](https://img.shields.io/badge/VER%20RELEASE-v2.1.0%20no%20GitHub-38E8FF?style=for-the-badge&logo=github&logoColor=061014)](https://github.com/MarkMartinns/ADB5555Enabler/releases/tag/v2.1.0)
 
 </div>
 
