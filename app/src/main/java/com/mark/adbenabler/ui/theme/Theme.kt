@@ -1,7 +1,25 @@
 package com.mark.adbenabler.ui.theme
-import androidx.compose.material3.*
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-@Composable fun AdbTheme(content: @Composable () -> Unit) {
- MaterialTheme(colorScheme = darkColorScheme(primary = Accent, onPrimary = Color(0xFF003834), background = Background, surface = Surface, onSurface = Color(0xFFF3F5FA), onBackground = Color(0xFFF3F5FA)), shapes = AppShapes, content = content)
+
+@Composable
+fun AdbTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = darkColorScheme(
+            primary = Accent,
+            onPrimary = Color(0xFF00272E),
+            secondary = Success,
+            background = Background,
+            surface = Surface,
+            surfaceVariant = SurfaceElevated,
+            onSurface = TextPrimary,
+            onBackground = TextPrimary,
+            outline = Border
+        ),
+        shapes = AppShapes,
+        content = content
+    )
 }
