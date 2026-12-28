@@ -16,6 +16,18 @@ class AdbRepository(private val context: Context) {
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    init {
+        // v2.2.0: a monitorização em segundo plano passa a estar ligada por
+        // defeito (antes o default era false e a 5555 nunca reabria sozinha).
+        // Migração única: instalações existentes ficam com o serviço ligado.
+        if (!prefs.getBoolean(KEY_MIGRATED_V22, false)) {
+            prefs.edit()
+                .putBoolean(KEY_BG_SERVICE, true)
+                .putBoolean(KEY_MIGRATED_V22, true)
+                .apply()
+        }
+    }
+
     fun localIp(): String = runCatching {
         NetworkInterface.getNetworkInterfaces().toList()
             .filter { it.isUp && !it.isLoopback && !it.name.startsWith("tun") && !it.name.startsWith("ipsec") }
@@ -53,7 +65,7 @@ class AdbRepository(private val context: Context) {
     fun isAutoEnable(): Boolean = prefs.getBoolean(KEY_AUTO_ENABLE, true)
     fun setAutoEnable(value: Boolean) = prefs.edit().putBoolean(KEY_AUTO_ENABLE, value).apply()
 
-    fun isBackgroundService(): Boolean = prefs.getBoolean(KEY_BG_SERVICE, false)
+    fun isBackgroundService(): Boolean = prefs.getBoolean(KEY_BG_SERVICE, true)
     fun setBackgroundService(value: Boolean) = prefs.edit().putBoolean(KEY_BG_SERVICE, value).apply()
 
     private fun validHosts(preferredHost: String?): List<String> {
@@ -202,5 +214,6 @@ class AdbRepository(private val context: Context) {
         private const val KEY_PAIRED = "paired"
         private const val KEY_AUTO_ENABLE = "auto_enable"
         private const val KEY_BG_SERVICE = "bg_service"
+        private const val KEY_MIGRATED_V22 = "migrated_v22_bg_default_on"
     }
 }

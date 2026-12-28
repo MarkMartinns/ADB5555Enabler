@@ -30,8 +30,8 @@ class PairingReplyReceiver : BroadcastReceiver() {
             try {
                 var targetHost = passedHost
                 var targetPort = passedPort
+                discovery.start()
                 if (targetPort <= 0) {
-                    discovery.start()
                     repeat(15) {
                         val s = discovery.state.value
                         if (s.pairingPort != null) {
@@ -45,10 +45,19 @@ class PairingReplyReceiver : BroadcastReceiver() {
                 check(targetPort > 0) { "Porta de pareamento não detectada. Abra 'Parear com código'." }
                 repo.pair(targetHost, targetPort.toString(), code)
 
-                val connectPort = discovery.state.value.connectPort
+                // Espera a porta de conexão mDNS e abre logo a 5555.
+                var connectPort = discovery.state.value.connectPort
+                var tries = 0
+                while (connectPort == null && tries < 25) {
+                    delay(200)
+                    connectPort = discovery.state.value.connectPort
+                    tries++
+                }
                 if (connectPort != null) {
                     runCatching { repo.enable5555(discovery.state.value.connectHost, connectPort.toString()) {} }
                 }
+                // Garante o serviço de fundo a correr para os próximos boots.
+                runCatching { AdbAutoEnableService.start(context) }
 
                 val okNotif = NotificationCompat.Builder(context, AdbAutoEnableService.PAIR_CHANNEL_ID)
                     .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)

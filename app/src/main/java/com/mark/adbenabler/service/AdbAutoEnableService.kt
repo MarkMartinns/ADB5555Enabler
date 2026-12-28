@@ -36,6 +36,7 @@ class AdbAutoEnableService : Service() {
 
     private var lastAttemptPort: Int? = null
     private var lastAttemptAt: Long = 0L
+    private var lastPairingNotifAt: Long = 0L
 
     override fun onCreate() {
         super.onCreate()
@@ -56,6 +57,10 @@ class AdbAutoEnableService : Service() {
                 Log.i(TAG, "adb_wifi_enabled changed -> $enabled")
                 if (enabled) {
                     updateMonitorNotification(this@AdbAutoEnableService, "ADB Wi-Fi ligado — detectando porta…")
+                    // Reinicia a descoberta mDNS: após boot/reativação o
+                    // serviço pode ter arrancado antes do adbd anunciar.
+                    discovery.stop()
+                    discovery.start()
                 } else {
                     lastAttemptPort = null
                 }
@@ -72,29 +77,62 @@ class AdbAutoEnableService : Service() {
         discovery.start()
         scope.launch {
             discovery.state.collectLatest { mdns ->
+                // Pareamento próprio guiado: se o Android anunciar o serviço
+                // de pairing e a app ainda não estiver pareada, mostra a
+                // notificação para digitar o código de 6 dígitos.
+                val pairingPort = mdns.pairingPort
+                if (pairingPort != null && !repository.isPaired()) {
+                    val now = System.currentTimeMillis()
+                    if (now - lastPairingNotifAt > 60_000L) {
+                        lastPairingNotifAt = now
+                        Log.i(TAG, "Pairing service detected ${mdns.pairingHost}:$pairingPort; showing pairing notification")
+                        showPairingNotification(this@AdbAutoEnableService, mdns.pairingHost, pairingPort)
+                    }
+                }
                 val port = mdns.connectPort ?: return@collectLatest
-                if (repository.isPort5555Open()) {
-                    updateMonitorNotification(this@AdbAutoEnableService, "Porta 5555 ativa")
-                    return@collectLatest
+                tryEnable(mdns.connectHost, port)
+            }
+        }
+        // Retry periódico: se uma tentativa falhar (ex.: adbd ainda a arrancar
+        // após boot), volta a tentar sem depender de nova mudança mDNS.
+        scope.launch {
+            while (true) {
+                kotlinx.coroutines.delay(30_000L)
+                val mdns = discovery.state.value
+                val port = mdns.connectPort
+                if (port != null && repository.isAutoEnable() && !repository.isPort5555Open()) {
+                    tryEnable(mdns.connectHost, port)
                 }
-                val now = System.currentTimeMillis()
-                if (lastAttemptPort == port && now - lastAttemptAt < 10_000L) {
-                    return@collectLatest
-                }
-                lastAttemptPort = port
-                lastAttemptAt = now
+            }
+        }
+    }
 
-                Log.i(TAG, "Auto-enabling port 5555 from mDNS ${mdns.connectHost}:$port")
-                runCatching {
-                    repository.enable5555(mdns.connectHost, port.toString()) { msg ->
-                        Log.i(TAG, msg)
-                    }
-                    updateMonitorNotification(this@AdbAutoEnableService, "Porta 5555 liberada automaticamente!")
-                }.onFailure { err ->
-                    Log.w(TAG, "Auto-enable failed: ${err.message}")
-                    if (!repository.isPaired() || (err.message?.contains("autenticar", ignoreCase = true) == true)) {
-                        updateMonitorNotification(this@AdbAutoEnableService, "Pareamento necessário para liberar 5555")
-                    }
+    private suspend fun tryEnable(host: String?, port: Int) {
+        if (!repository.isAutoEnable()) return
+        if (repository.isPort5555Open()) {
+            updateMonitorNotification(this, "Porta 5555 ativa")
+            return
+        }
+        val now = System.currentTimeMillis()
+        if (lastAttemptPort == port && now - lastAttemptAt < 10_000L) return
+        lastAttemptPort = port
+        lastAttemptAt = now
+
+        Log.i(TAG, "Auto-enabling port 5555 from mDNS $host:$port")
+        runCatching {
+            repository.enable5555(host, port.toString()) { msg -> Log.i(TAG, msg) }
+            updateMonitorNotification(this, "Porta 5555 liberada automaticamente!")
+        }.onFailure { err ->
+            Log.w(TAG, "Auto-enable failed: ${err.message}")
+            if (!repository.isPaired() || (err.message?.contains("autenticar", ignoreCase = true) == true) ||
+                (err.message?.contains("Pareamento", ignoreCase = true) == true)
+            ) {
+                repository.markPaired(false)
+                updateMonitorNotification(this, "Pareamento necessário para liberar 5555")
+                val mdns = discovery.state.value
+                if (now - lastPairingNotifAt > 60_000L) {
+                    lastPairingNotifAt = now
+                    showPairingNotification(this, mdns.pairingHost, mdns.pairingPort)
                 }
             }
         }

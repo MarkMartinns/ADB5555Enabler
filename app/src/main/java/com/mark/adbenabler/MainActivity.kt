@@ -202,7 +202,7 @@ private fun Dashboard(model: AdbViewModel = viewModel()) {
                         )
                         Surface(color = Accent.copy(alpha = 0.14f), shape = MaterialTheme.shapes.small) {
                             Text(
-                                "v2.1",
+                                "v2.2",
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Accent,

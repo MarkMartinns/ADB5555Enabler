@@ -25,7 +25,7 @@ data class DashboardState(
     val adbWifiEnabled: Boolean = false,
     val paired: Boolean = false,
     val autoEnable: Boolean = true,
-    val backgroundService: Boolean = false,
+    val backgroundService: Boolean = true,
     val title: String = "Verificando…",
     val message: String = "Analisando estado da porta 5555 e Depuração sem fio.",
     val localIp: String = "…",
