@@ -377,3 +377,11 @@ Sim! Uma vez que a porta <code>5555</code> está aberta e autenticada, qualquer 
 <sub>Powered by <a href="https://github.com/MuntashirAkon/libadb-android">libadb-android</a> · <a href="https://github.com/google/conscrypt">Conscrypt</a> · <a href="https://www.bouncycastle.org/">Bouncy Castle</a></sub>
 
 </div>
+
+---
+
+## Créditos e licença
+
+Criado por **Marcos Martins** ([@MarkMartinns](https://github.com/MarkMartinns)) — projeto original: https://github.com/MarkMartinns/ADB5555Enabler
+
+Licenciado sob a [Marcos Martins Attribution License](LICENSE): qualquer um pode usar, modificar, distribuir e vender, mas os créditos ao autor original são obrigatórios e nunca podem ser removidos. Ao publicar ou distribuir este app (loja, site, GitHub, redes sociais), é obrigatório dar crédito visível a Marcos Martins (@MarkMartinns) com link para o projeto original, e nunca apresentar o app como criação própria.
